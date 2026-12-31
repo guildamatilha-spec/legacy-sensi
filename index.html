@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,83 +7,245 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #090507;
-      --card: #16090d;
-      --accent: #dc2626;
-      --accent-2: #f87171;
+      --bg: #070305;
+      --card: rgba(24, 8, 13, 0.9);
+      --card-2: rgba(38, 11, 19, 0.92);
+      --red: #dc2626;
+      --red-bright: #ff5a5f;
       --text: #fff5f5;
-      --muted: #c7a2a8;
-      --border: #4a1520;
+      --muted: #cfa5ad;
+      --border: rgba(255, 90, 95, 0.26);
+      --ok: #4ade80;
     }
-    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
-    .app { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; background: var(--card); border: 1px solid var(--border); padding: 12px 16px; border-radius: 14px; }
-    .badge { font-size: 11px; padding: 4px 10px; border-radius: 999px; background: rgba(239,68,68,.18); color: #fca5a5; border: 1px solid rgba(239,68,68,.4); font-weight: 700; }
-    .badge-active { background: rgba(34,197,94,.16); color: #4ade80; border-color: rgba(34,197,94,.35); }
-    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
-    .brand-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .brand-banner { position: relative; height: 78px; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; background: linear-gradient(145deg, #2a0910, #120508); }
-    .brand-banner.selected { border-color: var(--accent-2); box-shadow: 0 0 0 1px var(--accent-2); }
-    .brand-label { font-weight: 800; font-size: 14px; letter-spacing: .5px; text-transform: uppercase; }
-    .btn { width: 100%; padding: 13px; border-radius: 12px; border: 0; font-weight: 700; cursor: pointer; font-size: 14px; }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-discord { background: #7f1d1d; border: 1px solid #ef4444; color: #fff; display: flex; align-items: center; justify-content: center; text-decoration: none; font-weight: 700; padding: 13px; border-radius: 12px; }
-    input, select { width: 100%; padding: 12px; margin-top: 8px; border-radius: 10px; border: 1px solid var(--border); background: #0d0507; color: #fff; font-size: 14px; }
-    .sensi-card { margin-top: 4px; padding: 16px; border-radius: 12px; background: #0d0507; border: 1px solid var(--border); font-size: 14px; line-height: 1.8; display: none; }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px 14px 32px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Aura vermelha em movimento leve */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -25%;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(220, 38, 38, 0.34), transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(153, 27, 27, 0.26), transparent 50%),
+        linear-gradient(180deg, #0b0407 0%, #050203 100%);
+      animation: auraFloat 9s ease-in-out infinite alternate;
+    }
+
+    /* Linha de varredura sutil no fundo */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.02) 0px,
+        rgba(255, 255, 255, 0.02) 1px,
+        transparent 1px,
+        transparent 5px
+      );
+      opacity: 0.45;
+    }
+
+    @keyframes auraFloat {
+      0% { transform: translate3d(-2%, -2%, 0) scale(1); }
+      100% { transform: translate3d(2.5%, 3%, 0) scale(1.07); }
+    }
+
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35), 0 12px 28px rgba(0, 0, 0, 0.45); }
+      50% { box-shadow: 0 0 26px 2px rgba(255, 90, 95, 0.22), 0 12px 28px rgba(0, 0, 0, 0.45); }
+    }
+
+    .app { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--card); border: 1px solid var(--border);
+      padding: 14px 16px; border-radius: 18px; backdrop-filter: blur(10px);
+      animation: riseIn .35s ease both;
+    }
+    .logo { font-size: 17px; font-weight: 900; letter-spacing: .8px; color: var(--red-bright); }
+    .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .status {
+      font-size: 11px; font-weight: 800; padding: 6px 12px; border-radius: 999px;
+      background: rgba(220, 38, 38, 0.16); color: #fca5a5;
+      border: 1px solid rgba(255, 90, 95, 0.45); white-space: nowrap;
+      transition: all .25s ease;
+    }
+    .status.ok {
+      background: rgba(74, 222, 128, 0.15); color: var(--ok);
+      border-color: rgba(74, 222, 128, 0.45);
+    }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px; backdrop-filter: blur(10px);
+      animation: riseIn .48s ease both;
+    }
+    .hero {
+      background: linear-gradient(145deg, rgba(110, 16, 30, 0.92), rgba(18, 6, 10, 0.97));
+      animation: riseIn .38s ease both, pulseGlow 3.6s ease-in-out infinite;
+    }
+    .hero h2 { margin: 0 0 6px; font-size: 17px; letter-spacing: .3px; }
+    .hero p { margin: 0 0 12px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+    .discord-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 13px; border-radius: 13px; text-decoration: none;
+      font-weight: 800; font-size: 13px; color: #fff;
+      background: linear-gradient(90deg, #991b1b, #ef4444);
+      box-shadow: 0 8px 22px rgba(220, 38, 38, 0.35);
+      transition: transform .15s ease;
+    }
+    .discord-btn:active { transform: scale(0.98); }
+
+    label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
+    input, select {
+      width: 100%; padding: 12px 13px; border-radius: 12px;
+      border: 1px solid var(--border); background: #0a0406; color: #fff;
+      font-size: 14px; outline: none; transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    input:focus, select:focus {
+      border-color: var(--red-bright);
+      box-shadow: 0 0 0 3px rgba(255, 90, 95, 0.16);
+    }
+
+    .btn {
+      width: 100%; margin-top: 10px; padding: 13px; border-radius: 12px; border: 0;
+      font-size: 13px; font-weight: 800; letter-spacing: .4px; cursor: pointer;
+      transition: transform .15s ease, filter .15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-red {
+      background: linear-gradient(90deg, #b91c1c, #ef4444); color: #fff;
+      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.28);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06); color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .msg { margin-top: 8px; font-size: 12px; min-height: 16px; color: #fca5a5; }
+    .msg.ok { color: var(--ok); }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .device {
+      position: relative; overflow: hidden; text-align: left;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 12px; color: #fff; cursor: pointer;
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+    .device::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.12) 50%, transparent 65%);
+      transform: translateX(-130%); transition: transform .55s ease;
+    }
+    .device:hover::after { transform: translateX(130%); }
+    .device:active { transform: scale(0.97); }
+    .device.selected {
+      border-color: var(--red-bright);
+      box-shadow: 0 0 0 1px var(--red-bright), 0 10px 24px rgba(220, 38, 38, 0.26);
+      transform: translateY(-2px);
+    }
+    .device strong { display: block; font-size: 13px; letter-spacing: .3px; }
+    .device span { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    .result {
+      margin-top: 12px; display: none;
+      background: #0b0407; border: 1px solid rgba(255, 90, 95, 0.45);
+      border-radius: 18px; padding: 16px; animation: riseIn .32s ease both;
+    }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+    .stat {
+      background: #18070d; border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 6px; text-align: center;
+    }
+    .stat small { display: block; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .stat b { display: block; font-size: 18px; color: var(--red-bright); margin-top: 2px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="topbar">
+    <header class="topbar">
       <div>
-        <strong style="color:var(--accent-2);">LEGACY SENSI</strong>
-        <div style="font-size:11px;color:var(--muted)">Painel VIP &amp; Otimização</div>
+        <div class="logo">LEGACY SENSI</div>
+        <div class="sub" id="validityInfo">Painel VIP · Red Edition</div>
       </div>
-      <span class="badge" id="statusBadge">● BLOQUEADO</span>
-    </div>
+      <span class="status" id="statusBadge">● BLOQUEADO</span>
+    </header>
 
-    <div class="panel" style="background: linear-gradient(135deg, #2b0912, #120508);">
-      <h3 style="margin:0 0 6px;font-size:16px;">Adquira a tua Key no Discord</h3>
-      <p style="margin:0 0 12px;font-size:12px;color:var(--muted);">Entra no servidor Legacy Cheats, abre o teu canal privado para pagar e volta aqui para ativar a Key.</p>
-      <a href="https://discord.gg/QeTTVZkAW" class="btn-discord" target="_blank" rel="noopener noreferrer">IR PARA CANAL PRIVADO NO DISCORD</a>
-    </div>
+    <section class="card hero">
+      <h2>Canal Privado no Discord</h2>
+      <p>Garanta sua Key de 24h no servidor Legacy Cheats e ative abaixo para liberar a sensibilidade completa.</p>
+      <a class="discord-btn" href="https://discord.gg/QeTTVZkAW" target="_blank" rel="noopener noreferrer">
+        ENTRAR NO DISCORD LEGACY →
+      </a>
+    </section>
 
-    <div class="panel">
-      <label style="font-size:12px;color:var(--muted);">Ativar Key Legacy</label>
+    <section class="card">
+      <label for="keyInput">Ativar Key Legacy</label>
       <input id="keyInput" placeholder="Ex: LEGACY-TESTE" autocomplete="off" />
-      <button class="btn btn-primary" style="margin-top:10px;" onclick="validarKey()">VALIDAR KEY</button>
-      <div id="keyMsg" style="margin-top:8px;font-size:12px;color:#fca5a5;"></div>
-    </div>
+      <button class="btn btn-red" id="btnValidar" onclick="validarKey()">VALIDAR KEY</button>
+      <div class="msg" id="keyMsg"></div>
+    </section>
 
-    <div class="panel">
-      <h3 style="margin:0 0 12px;font-size:15px;">Seleciona o teu aparelho</h3>
-      <div class="brand-grid">
-        <div class="brand-banner selected" data-marca="redmi" onclick="selecionarMarca('redmi', this)">
-          <span class="brand-label">REDMI / XIAOMI</span>
-        </div>
-        <div class="brand-banner" data-marca="motorola" onclick="selecionarMarca('motorola', this)">
-          <span class="brand-label">MOTOROLA</span>
-        </div>
-        <div class="brand-banner" data-marca="samsung" onclick="selecionarMarca('samsung', this)">
-          <span class="brand-label">SAMSUNG</span>
-        </div>
-        <div class="brand-banner" data-marca="iphone" onclick="selecionarMarca('iphone', this)">
-          <span class="brand-label">IPHONE (IOS)</span>
-        </div>
+    <section class="card">
+      <label>Selecione o aparelho</label>
+      <div class="grid">
+        <button class="device selected" data-marca="redmi" onclick="selecionarMarca('redmi', this)">
+          <strong>REDMI / XIAOMI</strong>
+          <span>Note · Poco · 120Hz</span>
+        </button>
+        <button class="device" data-marca="motorola" onclick="selecionarMarca('motorola', this)">
+          <strong>MOTOROLA</strong>
+          <span>Edge · Moto G</span>
+        </button>
+        <button class="device" data-marca="samsung" onclick="selecionarMarca('samsung', this)">
+          <strong>SAMSUNG</strong>
+          <span>Galaxy A · S</span>
+        </button>
+        <button class="device" data-marca="iphone" onclick="selecionarMarca('iphone', this)">
+          <strong>IPHONE (IOS)</strong>
+          <span>Cursor · Touch</span>
+        </button>
       </div>
 
-      <label style="font-size:12px;color:var(--muted);display:block;margin-top:14px;">Estilo de jogo</label>
+      <label for="estilo" style="margin-top:14px;">Estilo de jogo</label>
       <select id="estilo">
         <option value="rusher">Rusher (Capa rápido)</option>
         <option value="balanceado" selected>Balanceado</option>
         <option value="controle">Controle (Precisão)</option>
       </select>
 
-      <button class="btn btn-primary" style="margin-top:14px;" onclick="gerarSensi()">GERAR SENSI COMPLETA</button>
-    </div>
+      <button class="btn btn-red" onclick="gerarSensi()">GERAR SENSI COMPLETA</button>
+      <div class="msg" id="sensiMsg"></div>
 
-    <div class="sensi-card" id="sensiOut"></div>
+      <div class="result" id="sensiOut"></div>
+    </section>
   </div>
 
   <script>
@@ -93,10 +255,11 @@
 
     let keyLiberada = false;
     let marcaSelecionada = "redmi";
+    let ultimoTextoCopia = "";
 
     function selecionarMarca(marca, el) {
       marcaSelecionada = marca;
-      document.querySelectorAll(".brand-banner").forEach(b => b.classList.remove("selected"));
+      document.querySelectorAll(".device").forEach(d => d.classList.remove("selected"));
       el.classList.add("selected");
     }
 
@@ -104,12 +267,17 @@
       const codigo = document.getElementById("keyInput").value.trim();
       const msg = document.getElementById("keyMsg");
       const badge = document.getElementById("statusBadge");
+      const valInfo = document.getElementById("validityInfo");
+      const btn = document.getElementById("btnValidar");
 
+      msg.classList.remove("ok");
       if (!codigo) {
-        msg.style.color = "#fca5a5";
-        msg.textContent = "Introduz uma Key válida.";
+        msg.textContent = "Digite uma Key válida.";
         return;
       }
+
+      btn.disabled = true;
+      btn.textContent = "VALIDANDO...";
 
       const { data, error } = await db
         .from("keys")
@@ -118,36 +286,50 @@
         .eq("ativa", true)
         .single();
 
+      btn.disabled = false;
+      btn.textContent = "VALIDAR KEY";
+
       if (error || !data) {
-        msg.style.color = "#fca5a5";
+        keyLiberada = false;
+        badge.classList.remove("ok");
+        badge.textContent = "● BLOQUEADO";
         msg.textContent = "Key inválida ou inativa.";
         return;
       }
 
       if (data.expira_em && new Date(data.expira_em) < new Date()) {
-        msg.style.color = "#fca5a5";
+        keyLiberada = false;
+        badge.classList.remove("ok");
+        badge.textContent = "● EXPIRADA";
         msg.textContent = "Key expirada.";
         return;
       }
 
       keyLiberada = true;
-      msg.style.color = "#4ade80";
-      msg.textContent = "✔ Key Legacy ativada!";
+      badge.classList.add("ok");
       badge.textContent = "● ATIVADO";
-      badge.className = "badge badge-active";
+      msg.classList.add("ok");
+      msg.textContent = "✔ Key Legacy ativada!";
+      valInfo.textContent = data.expira_em
+        ? "Válida até " + new Date(data.expira_em).toLocaleString("pt-BR")
+        : "Acesso vitalício";
     }
 
     function gerarSensi() {
+      const sensiMsg = document.getElementById("sensiMsg");
+      const out = document.getElementById("sensiOut");
+      sensiMsg.classList.remove("ok");
+
       if (!keyLiberada) {
-        alert("Valida a tua Key Legacy antes de gerar a sensibilidade.");
+        sensiMsg.textContent = "Valide sua Key Legacy antes de gerar a sensibilidade.";
         return;
       }
+      sensiMsg.textContent = "";
 
       const estilo = document.getElementById("estilo").value;
-      const out = document.getElementById("sensiOut");
       const database = {
         redmi:    { nome: "Redmi / Xiaomi", geral: 195, red: 188, x2: 178, x4: 165, awm: 75, dpi: "720 DPI", botao: "43%", dica: "Game Turbo ativo + taxa alta" },
-        motorola: { nome: "Motorola",       geral: 190, red: 182, x2: 172, x4: 160, awm: 70, dpi: "680 DPI", botao: "46%", dica: "Ecrã fluido + sem poupança de bateria" },
+        motorola: { nome: "Motorola",       geral: 190, red: 182, x2: 172, x4: 160, awm: 70, dpi: "680 DPI", botao: "46%", dica: "Tela fluida + sem economia de bateria" },
         samsung:  { nome: "Samsung",        geral: 185, red: 178, x2: 168, x4: 155, awm: 68, dpi: "640 DPI", botao: "48%", dica: "Velocidade do ponteiro no máximo" },
         iphone:   { nome: "iPhone (iOS)",   geral: 178, red: 170, x2: 162, x4: 150, awm: 65, dpi: "Cursor Móvel: 120", botao: "44%", dica: "Ajuste de toque curto" }
       };
@@ -156,14 +338,36 @@
       const mod = estilo === "rusher" ? 5 : estilo === "controle" ? -8 : 0;
       const clamp = (v) => Math.max(0, Math.min(200, v + mod));
 
+      const g = clamp(p.geral), r = clamp(p.red), x2 = clamp(p.x2), x4 = clamp(p.x4), awm = Math.max(30, clamp(p.awm));
+      ultimoTextoCopia = `Legacy Sensi (${p.nome}) — Geral: ${g} | Red: ${r} | 2x: ${x2} | 4x: ${x4} | AWM: ${awm} | ${p.dpi} | Botão: ${p.botao}`;
+
       out.style.display = "block";
+      out.style.animation = "none";
+      void out.offsetWidth;
+      out.style.animation = "riseIn .32s ease both";
+
       out.innerHTML = `
-        <strong style="color:var(--accent-2);">${p.nome} — Legacy Sensi</strong><br>
-        Geral: <b>${clamp(p.geral)}</b> | Red Dot: <b>${clamp(p.red)}</b><br>
-        2x: <b>${clamp(p.x2)}</b> | 4x: <b>${clamp(p.x4)}</b> | AWM: <b>${Math.max(30, clamp(p.awm))}</b><br>
-        Extra: <b>${p.dpi}</b> · Botão: <b>${p.botao}</b><br>
-        <span style="color:var(--muted);font-size:12px;">Dica: ${p.dica}</span>
+        <strong style="color:var(--red-bright);">${p.nome} — Legacy Sensi</strong>
+        <div class="stats">
+          <div class="stat"><small>GERAL</small><b>${g}</b></div>
+          <div class="stat"><small>RED DOT</small><b>${r}</b></div>
+          <div class="stat"><small>MIRA 2X</small><b>${x2}</b></div>
+        </div>
+        <div style="font-size:13px;line-height:1.75;">
+          4x: <b>${x4}</b> · AWM: <b>${awm}</b><br>
+          Extra: <b>${p.dpi}</b> · Botão: <b>${p.botao}</b><br>
+          <span style="color:var(--muted);font-size:12px;">Dica: ${p.dica}</span>
+        </div>
+        <button class="btn btn-ghost" onclick="copiarSensi()">COPIAR CONFIGURAÇÃO</button>
       `;
+    }
+
+    function copiarSensi() {
+      if (!ultimoTextoCopia) return;
+      navigator.clipboard?.writeText(ultimoTextoCopia);
+      const sensiMsg = document.getElementById("sensiMsg");
+      sensiMsg.classList.add("ok");
+      sensiMsg.textContent = "✔ Configuração copiada.";
     }
   </script>
 </body>
