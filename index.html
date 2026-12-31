@@ -7,89 +7,70 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #070305;
-      --card: rgba(24, 8, 13, 0.9);
-      --card-2: rgba(38, 11, 19, 0.92);
+      --bg: #060204;
+      --card: rgba(20, 7, 11, 0.86);
+      --card-2: rgba(34, 10, 17, 0.9);
       --red: #dc2626;
-      --red-bright: #ff5a5f;
-      --text: #fff5f5;
-      --muted: #cfa5ad;
-      --border: rgba(255, 90, 95, 0.26);
+      --red-bright: #ff4d57;
+      --text: #fff5f6;
+      --muted: #c99fa8;
+      --border: rgba(255, 77, 87, 0.25);
       --ok: #4ade80;
     }
 
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
       min-height: 100vh;
       background: var(--bg);
       color: var(--text);
-      padding: 14px 14px 32px;
+      padding: 14px 14px 36px;
       overflow-x: hidden;
-      position: relative;
     }
 
-    /* Aura vermelha em movimento leve */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: -25%;
-      z-index: -2;
-      background:
-        radial-gradient(circle at 18% 18%, rgba(220, 38, 38, 0.34), transparent 45%),
-        radial-gradient(circle at 85% 75%, rgba(153, 27, 27, 0.26), transparent 50%),
-        linear-gradient(180deg, #0b0407 0%, #050203 100%);
-      animation: auraFloat 9s ease-in-out infinite alternate;
-    }
-
-    /* Linha de varredura sutil no fundo */
-    body::after {
-      content: "";
+    #fxCanvas {
       position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100%;
       z-index: -1;
       pointer-events: none;
-      background: repeating-linear-gradient(
-        to bottom,
-        rgba(255, 255, 255, 0.02) 0px,
-        rgba(255, 255, 255, 0.02) 1px,
-        transparent 1px,
-        transparent 5px
-      );
-      opacity: 0.45;
     }
 
-    @keyframes auraFloat {
-      0% { transform: translate3d(-2%, -2%, 0) scale(1); }
-      100% { transform: translate3d(2.5%, 3%, 0) scale(1.07); }
+    @keyframes scanLine {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
     }
 
     @keyframes riseIn {
-      from { opacity: 0; transform: translateY(12px) scale(0.985); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35), 0 12px 28px rgba(0, 0, 0, 0.45); }
-      50% { box-shadow: 0 0 26px 2px rgba(255, 90, 95, 0.22), 0 12px 28px rgba(0, 0, 0, 0.45); }
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .app { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
 
     .topbar {
+      position: relative;
+      overflow: hidden;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       background: var(--card); border: 1px solid var(--border);
-      padding: 14px 16px; border-radius: 18px; backdrop-filter: blur(10px);
+      padding: 14px 16px; border-radius: 18px; backdrop-filter: blur(12px);
       animation: riseIn .35s ease both;
     }
-    .logo { font-size: 17px; font-weight: 900; letter-spacing: .8px; color: var(--red-bright); }
+    .topbar::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--red-bright), transparent);
+      width: 55%;
+      animation: scanLine 3.2s linear infinite;
+    }
+    .logo { font-size: 17px; font-weight: 900; letter-spacing: 1px; color: var(--red-bright); }
     .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
     .status {
       font-size: 11px; font-weight: 800; padding: 6px 12px; border-radius: 999px;
       background: rgba(220, 38, 38, 0.16); color: #fca5a5;
-      border: 1px solid rgba(255, 90, 95, 0.45); white-space: nowrap;
+      border: 1px solid rgba(255, 77, 87, 0.45); white-space: nowrap;
       transition: all .25s ease;
     }
     .status.ok {
@@ -97,48 +78,65 @@
       border-color: rgba(74, 222, 128, 0.45);
     }
 
+    .trust-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      animation: riseIn .42s ease both;
+    }
+    .trust-item {
+      background: rgba(18, 6, 10, 0.78); border: 1px solid var(--border);
+      border-radius: 13px; padding: 9px 8px; text-align: center;
+      font-size: 10px; color: var(--muted); line-height: 1.3;
+    }
+    .trust-item b { display: block; color: var(--text); font-size: 11px; margin-bottom: 2px; }
+
     .card {
+      position: relative;
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 18px; padding: 16px; backdrop-filter: blur(10px);
+      border-radius: 18px; padding: 16px; backdrop-filter: blur(12px);
       animation: riseIn .48s ease both;
     }
     .hero {
-      background: linear-gradient(145deg, rgba(110, 16, 30, 0.92), rgba(18, 6, 10, 0.97));
-      animation: riseIn .38s ease both, pulseGlow 3.6s ease-in-out infinite;
+      background:
+        radial-gradient(circle at 90% 10%, rgba(255, 77, 87, 0.25), transparent 55%),
+        linear-gradient(150deg, rgba(105, 14, 28, 0.92), rgba(14, 5, 8, 0.97));
     }
-    .hero h2 { margin: 0 0 6px; font-size: 17px; letter-spacing: .3px; }
+    .hero h2 { margin: 0 0 6px; font-size: 17px; }
     .hero p { margin: 0 0 12px; font-size: 12px; color: var(--muted); line-height: 1.5; }
 
     .discord-btn {
-      display: flex; align-items: center; justify-content: center; gap: 8px;
+      position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
       width: 100%; padding: 13px; border-radius: 13px; text-decoration: none;
       font-weight: 800; font-size: 13px; color: #fff;
       background: linear-gradient(90deg, #991b1b, #ef4444);
-      box-shadow: 0 8px 22px rgba(220, 38, 38, 0.35);
-      transition: transform .15s ease;
+      box-shadow: 0 10px 24px rgba(220, 38, 38, 0.35);
     }
-    .discord-btn:active { transform: scale(0.98); }
+    .discord-btn::after {
+      content: ""; position: absolute; top: 0; bottom: 0; width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+      animation: scanLine 2.8s ease-in-out infinite;
+    }
 
     label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
     input, select {
       width: 100%; padding: 12px 13px; border-radius: 12px;
-      border: 1px solid var(--border); background: #0a0406; color: #fff;
+      border: 1px solid var(--border); background: #090406; color: #fff;
       font-size: 14px; outline: none; transition: border-color .2s ease, box-shadow .2s ease;
     }
     input:focus, select:focus {
       border-color: var(--red-bright);
-      box-shadow: 0 0 0 3px rgba(255, 90, 95, 0.16);
+      box-shadow: 0 0 0 3px rgba(255, 77, 87, 0.18);
     }
 
     .btn {
       width: 100%; margin-top: 10px; padding: 13px; border-radius: 12px; border: 0;
       font-size: 13px; font-weight: 800; letter-spacing: .4px; cursor: pointer;
-      transition: transform .15s ease, filter .15s ease;
+      transition: transform .14s ease, filter .15s ease;
     }
-    .btn:active { transform: scale(0.98); }
+    .btn:active { transform: scale(0.975); }
     .btn-red {
       background: linear-gradient(90deg, #b91c1c, #ef4444); color: #fff;
-      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.28);
+      box-shadow: 0 8px 22px rgba(220, 38, 38, 0.3);
     }
     .btn-ghost {
       background: rgba(255, 255, 255, 0.06); color: var(--text);
@@ -148,36 +146,36 @@
     .msg { margin-top: 8px; font-size: 12px; min-height: 16px; color: #fca5a5; }
     .msg.ok { color: var(--ok); }
 
+    .key-chip {
+      display: none; margin-top: 10px; padding: 9px 12px; border-radius: 12px;
+      background: rgba(74, 222, 128, 0.08); border: 1px solid rgba(74, 222, 128, 0.32);
+      font-size: 11px; color: #bbf7d0; justify-content: space-between; align-items: center;
+    }
+
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
     .device {
-      position: relative; overflow: hidden; text-align: left;
-      background: var(--card-2); border: 1px solid var(--border);
+      text-align: left; background: var(--card-2); border: 1px solid var(--border);
       border-radius: 14px; padding: 14px 12px; color: #fff; cursor: pointer;
-      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
     }
-    .device::after {
-      content: ""; position: absolute; inset: 0;
-      background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.12) 50%, transparent 65%);
-      transform: translateX(-130%); transition: transform .55s ease;
-    }
-    .device:hover::after { transform: translateX(130%); }
-    .device:active { transform: scale(0.97); }
+    .device:active { transform: scale(0.965); }
     .device.selected {
       border-color: var(--red-bright);
-      box-shadow: 0 0 0 1px var(--red-bright), 0 10px 24px rgba(220, 38, 38, 0.26);
+      background: linear-gradient(150deg, rgba(127, 29, 29, 0.55), rgba(22, 7, 12, 0.95));
+      box-shadow: 0 0 0 1px var(--red-bright), 0 10px 24px rgba(220, 38, 38, 0.28);
       transform: translateY(-2px);
     }
-    .device strong { display: block; font-size: 13px; letter-spacing: .3px; }
+    .device strong { display: block; font-size: 13px; }
     .device span { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; }
 
     .result {
       margin-top: 12px; display: none;
-      background: #0b0407; border: 1px solid rgba(255, 90, 95, 0.45);
-      border-radius: 18px; padding: 16px; animation: riseIn .32s ease both;
+      background: #0a0306; border: 1px solid rgba(255, 77, 87, 0.45);
+      border-radius: 18px; padding: 16px; animation: riseIn .3s ease both;
     }
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
     .stat {
-      background: #18070d; border: 1px solid var(--border);
+      background: #19070d; border: 1px solid var(--border);
       border-radius: 12px; padding: 10px 6px; text-align: center;
     }
     .stat small { display: block; font-size: 10px; color: var(--muted); text-transform: uppercase; }
@@ -185,22 +183,31 @@
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
+      #fxCanvas { display: none; }
     }
   </style>
 </head>
 <body>
+  <canvas id="fxCanvas"></canvas>
+
   <div class="app">
     <header class="topbar">
       <div>
         <div class="logo">LEGACY SENSI</div>
-        <div class="sub" id="validityInfo">Painel VIP · Red Edition</div>
+        <div class="sub" id="validityInfo">Painel VIP · Supabase Sync</div>
       </div>
       <span class="status" id="statusBadge">● BLOQUEADO</span>
     </header>
 
+    <div class="trust-strip">
+      <div class="trust-item"><b>24h / VIP</b>Validade real</div>
+      <div class="trust-item"><b>Canal Privado</b>Entrega direta</div>
+      <div class="trust-item"><b>Zero APK</b>Web seguro</div>
+    </div>
+
     <section class="card hero">
       <h2>Canal Privado no Discord</h2>
-      <p>Garanta sua Key de 24h no servidor Legacy Cheats e ative abaixo para liberar a sensibilidade completa.</p>
+      <p>Pegue sua Key no servidor Legacy Cheats e ative abaixo para liberar o gerador completo.</p>
       <a class="discord-btn" href="https://discord.gg/QeTTVZkAW" target="_blank" rel="noopener noreferrer">
         ENTRAR NO DISCORD LEGACY →
       </a>
@@ -211,6 +218,10 @@
       <input id="keyInput" placeholder="Ex: LEGACY-TESTE" autocomplete="off" />
       <button class="btn btn-red" id="btnValidar" onclick="validarKey()">VALIDAR KEY</button>
       <div class="msg" id="keyMsg"></div>
+      <div class="key-chip" id="keyChip">
+        <span id="keyMasked">KEY ••••</span>
+        <span id="keyTimer">Ativa</span>
+      </div>
     </section>
 
     <section class="card">
@@ -256,21 +267,85 @@
     let keyLiberada = false;
     let marcaSelecionada = "redmi";
     let ultimoTextoCopia = "";
+    let expiraTimestamp = null;
+
+    // Fundo de partículas leves
+    (function initParticles() {
+      const canvas = document.getElementById("fxCanvas");
+      if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const ctx = canvas.getContext("2d");
+      let w, h, dots = [];
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        dots = Array.from({ length: 28 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.8 + 0.6,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.35,
+          a: Math.random() * 0.45 + 0.15
+        }));
+      }
+      resize();
+      window.addEventListener("resize", resize, { passive: true });
+      function frame() {
+        ctx.clearRect(0, 0, w, h);
+        const grad = ctx.createRadialGradient(w * 0.5, h * 0.15, 20, w * 0.5, h * 0.25, Math.max(w, h) * 0.7);
+        grad.addColorStop(0, "rgba(220, 38, 38, 0.18)");
+        grad.addColorStop(1, "rgba(6, 2, 4, 0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        for (const d of dots) {
+          d.x += d.vx; d.y += d.vy;
+          if (d.x < 0) d.x = w; if (d.x > w) d.x = 0;
+          if (d.y < 0) d.y = h; if (d.y > h) d.y = 0;
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 77, 87, ${d.a})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+
+    function atualizarContador() {
+      const el = document.getElementById("keyTimer");
+      if (!keyLiberada || !expiraTimestamp) return;
+      const diff = expiraTimestamp - Date.now();
+      if (diff <= 0) {
+        keyLiberada = false;
+        document.getElementById("statusBadge").className = "status";
+        document.getElementById("statusBadge").textContent = "● EXPIRADA";
+        el.textContent = "Vencida";
+        return;
+      }
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      el.textContent = `${h}h ${m}m restantes`;
+    }
+    setInterval(atualizarContador, 30000);
 
     function selecionarMarca(marca, el) {
       marcaSelecionada = marca;
       document.querySelectorAll(".device").forEach(d => d.classList.remove("selected"));
       el.classList.add("selected");
+      navigator.vibrate?.(12);
     }
 
     async function validarKey() {
-      const codigo = document.getElementById("keyInput").value.trim();
+      const codigo = document.getElementById("keyInput").value.trim().toUpperCase();
       const msg = document.getElementById("keyMsg");
       const badge = document.getElementById("statusBadge");
       const valInfo = document.getElementById("validityInfo");
+      const chip = document.getElementById("keyChip");
       const btn = document.getElementById("btnValidar");
 
       msg.classList.remove("ok");
+      chip.style.display = "none";
+
       if (!codigo) {
         msg.textContent = "Digite uma Key válida.";
         return;
@@ -291,7 +366,7 @@
 
       if (error || !data) {
         keyLiberada = false;
-        badge.classList.remove("ok");
+        badge.className = "status";
         badge.textContent = "● BLOQUEADO";
         msg.textContent = "Key inválida ou inativa.";
         return;
@@ -299,20 +374,27 @@
 
       if (data.expira_em && new Date(data.expira_em) < new Date()) {
         keyLiberada = false;
-        badge.classList.remove("ok");
+        badge.className = "status";
         badge.textContent = "● EXPIRADA";
         msg.textContent = "Key expirada.";
         return;
       }
 
       keyLiberada = true;
-      badge.classList.add("ok");
+      expiraTimestamp = data.expira_em ? new Date(data.expira_em).getTime() : null;
+      badge.className = "status ok";
       badge.textContent = "● ATIVADO";
-      msg.classList.add("ok");
+      msg.className = "msg ok";
       msg.textContent = "✔ Key Legacy ativada!";
       valInfo.textContent = data.expira_em
-        ? "Válida até " + new Date(data.expira_em).toLocaleString("pt-BR")
+        ? "Até " + new Date(data.expira_em).toLocaleString("pt-BR")
         : "Acesso vitalício";
+
+      const masked = codigo.length > 6 ? `${codigo.slice(0, 4)}••••${codigo.slice(-3)}` : codigo;
+      document.getElementById("keyMasked").textContent = masked;
+      chip.style.display = "flex";
+      atualizarContador();
+      navigator.vibrate?.(25);
     }
 
     function gerarSensi() {
@@ -336,7 +418,7 @@
 
       const p = database[marcaSelecionada];
       const mod = estilo === "rusher" ? 5 : estilo === "controle" ? -8 : 0;
-      const clamp = (v) => Math.max(0, Math.min(200, v + mod));
+      const clamp = v => Math.max(0, Math.min(200, v + mod));
 
       const g = clamp(p.geral), r = clamp(p.red), x2 = clamp(p.x2), x4 = clamp(p.x4), awm = Math.max(30, clamp(p.awm));
       ultimoTextoCopia = `Legacy Sensi (${p.nome}) — Geral: ${g} | Red: ${r} | 2x: ${x2} | 4x: ${x4} | AWM: ${awm} | ${p.dpi} | Botão: ${p.botao}`;
@@ -344,7 +426,7 @@
       out.style.display = "block";
       out.style.animation = "none";
       void out.offsetWidth;
-      out.style.animation = "riseIn .32s ease both";
+      out.style.animation = "riseIn .3s ease both";
 
       out.innerHTML = `
         <strong style="color:var(--red-bright);">${p.nome} — Legacy Sensi</strong>
@@ -358,16 +440,20 @@
           Extra: <b>${p.dpi}</b> · Botão: <b>${p.botao}</b><br>
           <span style="color:var(--muted);font-size:12px;">Dica: ${p.dica}</span>
         </div>
-        <button class="btn btn-ghost" onclick="copiarSensi()">COPIAR CONFIGURAÇÃO</button>
+        <button class="btn btn-ghost" id="btnCopy" onclick="copiarSensi()">COPIAR CONFIGURAÇÃO</button>
       `;
+      navigator.vibrate?.(18);
     }
 
     function copiarSensi() {
       if (!ultimoTextoCopia) return;
       navigator.clipboard?.writeText(ultimoTextoCopia);
-      const sensiMsg = document.getElementById("sensiMsg");
-      sensiMsg.classList.add("ok");
-      sensiMsg.textContent = "✔ Configuração copiada.";
+      const btn = document.getElementById("btnCopy");
+      if (btn) {
+        btn.textContent = "COPIADO ✓";
+        setTimeout(() => { btn.textContent = "COPIAR CONFIGURAÇÃO"; }, 1800);
+      }
+      navigator.vibrate?.(20);
     }
   </script>
 </body>
