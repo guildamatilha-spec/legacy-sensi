@@ -43,6 +43,11 @@
       100% { transform: translateX(220%); }
     }
 
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35), 0 12px 28px rgba(0, 0, 0, 0.45); }
+      50% { box-shadow: 0 0 26px 2px rgba(255, 90, 95, 0.22), 0 12px 28px rgba(0, 0, 0, 0.45); }
+    }
+
     @keyframes riseIn {
       from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: translateY(0); }
@@ -78,34 +83,28 @@
       border-color: rgba(74, 222, 128, 0.45);
     }
 
-    .trust-strip {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      animation: riseIn .42s ease both;
-    }
-    .trust-item {
-      background: rgba(18, 6, 10, 0.78); border: 1px solid var(--border);
-      border-radius: 13px; padding: 9px 8px; text-align: center;
-      font-size: 10px; color: var(--muted); line-height: 1.3;
-    }
-    .trust-item b { display: block; color: var(--text); font-size: 11px; margin-bottom: 2px; }
-
-    .card {
+    .banner-vip {
       position: relative;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 18px; padding: 16px; backdrop-filter: blur(12px);
-      animation: riseIn .48s ease both;
-    }
-    .hero {
+      overflow: hidden;
       background:
-        radial-gradient(circle at 90% 10%, rgba(255, 77, 87, 0.25), transparent 55%),
-        linear-gradient(150deg, rgba(105, 14, 28, 0.92), rgba(14, 5, 8, 0.97));
+        radial-gradient(circle at 80% 20%, rgba(255, 77, 87, 0.28), transparent 60%),
+        linear-gradient(135deg, rgba(85, 11, 21, 0.95), rgba(15, 4, 8, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 18px; padding: 20px 18px;
+      animation: pulseGlow 4s ease-in-out infinite, riseIn .4s ease both;
     }
-    .hero h2 { margin: 0 0 6px; font-size: 17px; }
-    .hero p { margin: 0 0 12px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .banner-vip::before {
+      content: ""; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 20px 20px;
+      pointer-events: none;
+    }
+    .banner-vip h2 { margin: 0 0 6px; font-size: 19px; color: #fff; letter-spacing: 0.5px; }
+    .banner-vip p { margin: 0 0 14px; font-size: 12px; color: var(--muted); line-height: 1.5; }
 
     .discord-btn {
       position: relative; overflow: hidden;
-      display: flex; align-items: center; justify-content: center;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
       width: 100%; padding: 13px; border-radius: 13px; text-decoration: none;
       font-weight: 800; font-size: 13px; color: #fff;
       background: linear-gradient(90deg, #991b1b, #ef4444);
@@ -115,6 +114,13 @@
       content: ""; position: absolute; top: 0; bottom: 0; width: 45%;
       background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
       animation: scanLine 2.8s ease-in-out infinite;
+    }
+
+    .card {
+      position: relative;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px; backdrop-filter: blur(12px);
+      animation: riseIn .48s ease both;
     }
 
     label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
@@ -146,11 +152,19 @@
     .msg { margin-top: 8px; font-size: 12px; min-height: 16px; color: #fca5a5; }
     .msg.ok { color: var(--ok); }
 
-    .key-chip {
-      display: none; margin-top: 10px; padding: 9px 12px; border-radius: 12px;
-      background: rgba(74, 222, 128, 0.08); border: 1px solid rgba(74, 222, 128, 0.32);
-      font-size: 11px; color: #bbf7d0; justify-content: space-between; align-items: center;
+    .key-badge {
+      display: none; margin-top: 12px; padding: 12px; border-radius: 14px;
+      background: rgba(74, 222, 128, 0.08); border: 1px solid rgba(74, 222, 128, 0.35);
+      flex-direction: column; gap: 8px; animation: riseIn .35s ease both;
     }
+    .key-badge-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+    .key-badge-header b { color: var(--ok); font-family: monospace; letter-spacing: 0.5px; }
+    .timer-box {
+      background: rgba(0, 0, 0, 0.4); border-radius: 10px; padding: 10px;
+      text-align: center; border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .timer-numbers { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ok); }
+    .timer-label { font-size: 10px; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
 
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
     .device {
@@ -194,20 +208,14 @@
     <header class="topbar">
       <div>
         <div class="logo">LEGACY SENSI</div>
-        <div class="sub" id="validityInfo">Painel VIP · Supabase Sync</div>
+        <div class="sub">Painel VIP · Red Edition</div>
       </div>
       <span class="status" id="statusBadge">● BLOQUEADO</span>
     </header>
 
-    <div class="trust-strip">
-      <div class="trust-item"><b>24h / VIP</b>Validade real</div>
-      <div class="trust-item"><b>Canal Privado</b>Entrega direta</div>
-      <div class="trust-item"><b>Zero APK</b>Web seguro</div>
-    </div>
-
-    <section class="card hero">
-      <h2>Canal Privado no Discord</h2>
-      <p>Pegue sua Key no servidor Legacy Cheats e ative abaixo para liberar o gerador completo.</p>
+    <section class="banner-vip">
+      <h2>LIBERE O POTENCIAL MÁXIMO</h2>
+      <p>Acesse o servidor oficial no Discord para resgatar sua Key de 24h. Suporte, atualizações e ajustes diários.</p>
       <a class="discord-btn" href="https://discord.gg/QeTTVZkAW" target="_blank" rel="noopener noreferrer">
         ENTRAR NO DISCORD LEGACY →
       </a>
@@ -215,12 +223,19 @@
 
     <section class="card">
       <label for="keyInput">Ativar Key Legacy</label>
-      <input id="keyInput" placeholder="Ex: LEGACY-TESTE" autocomplete="off" />
+      <input id="keyInput" placeholder="Cole sua Key aqui" autocomplete="off" />
       <button class="btn btn-red" id="btnValidar" onclick="validarKey()">VALIDAR KEY</button>
       <div class="msg" id="keyMsg"></div>
-      <div class="key-chip" id="keyChip">
-        <span id="keyMasked">KEY ••••</span>
-        <span id="keyTimer">Ativa</span>
+
+      <div class="key-badge" id="keyBadge">
+        <div class="key-badge-header">
+          <span>KEY ATIVA</span>
+          <b id="keyMasked">••••</b>
+        </div>
+        <div class="timer-box">
+          <div class="timer-numbers" id="timerDigits">00h 00m 00s</div>
+          <div class="timer-label">TEMPO RESTANTE DE ACESSO</div>
+        </div>
       </div>
     </section>
 
@@ -261,15 +276,15 @@
 
   <script>
     const SUPABASE_URL = "https://zbffikghakdcdnubhpgl.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_J0vvkPU5yxoIBNXWKZHyCg_wMGvgk2g";
+    const SUPABASE_KEY = "COLA_AQUI_A_CHAVE_PUBLICAVEL_SB_PUBLISHABLE";
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let keyLiberada = false;
     let marcaSelecionada = "redmi";
     let ultimoTextoCopia = "";
-    let expiraTimestamp = null;
+    let expiraMs = null;
+    let timerInterval = null;
 
-    // Fundo de partículas leves
     (function initParticles() {
       const canvas = document.getElementById("fxCanvas");
       if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -279,11 +294,9 @@
         w = canvas.width = window.innerWidth;
         h = canvas.height = window.innerHeight;
         dots = Array.from({ length: 28 }, () => ({
-          x: Math.random() * w,
-          y: Math.random() * h,
+          x: Math.random() * w, y: Math.random() * h,
           r: Math.random() * 1.8 + 0.6,
-          vx: (Math.random() - 0.5) * 0.35,
-          vy: (Math.random() - 0.5) * 0.35,
+          vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
           a: Math.random() * 0.45 + 0.15
         }));
       }
@@ -296,7 +309,6 @@
         grad.addColorStop(1, "rgba(6, 2, 4, 0)");
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, w, h);
-
         for (const d of dots) {
           d.x += d.vx; d.y += d.vy;
           if (d.x < 0) d.x = w; if (d.x > w) d.x = 0;
@@ -311,22 +323,32 @@
       requestAnimationFrame(frame);
     })();
 
-    function atualizarContador() {
-      const el = document.getElementById("keyTimer");
-      if (!keyLiberada || !expiraTimestamp) return;
-      const diff = expiraTimestamp - Date.now();
-      if (diff <= 0) {
-        keyLiberada = false;
-        document.getElementById("statusBadge").className = "status";
-        document.getElementById("statusBadge").textContent = "● EXPIRADA";
-        el.textContent = "Vencida";
-        return;
-      }
-      const h = Math.floor(diff / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      el.textContent = `${h}h ${m}m restantes`;
+    function iniciarContador() {
+      if (timerInterval) clearInterval(timerInterval);
+      const digitsEl = document.getElementById("timerDigits");
+
+      const tick = () => {
+        if (!keyLiberada || !expiraMs) return;
+        const diff = expiraMs - Date.now();
+        if (diff <= 0) {
+          keyLiberada = false;
+          clearInterval(timerInterval);
+          document.getElementById("statusBadge").className = "status";
+          document.getElementById("statusBadge").textContent = "● EXPIRADA";
+          digitsEl.textContent = "00h 00m 00s";
+          return;
+        }
+        const hours = Math.floor(diff / 3600000);
+        const mins = Math.floor((diff % 3600000) / 60000);
+        const secs = Math.floor((diff % 60000) / 1000);
+
+        const pad = n => n.toString().padStart(2, "0");
+        digitsEl.textContent = `${pad(hours)}h ${pad(mins)}m ${pad(secs)}s`;
+      };
+
+      tick();
+      timerInterval = setInterval(tick, 1000);
     }
-    setInterval(atualizarContador, 30000);
 
     function selecionarMarca(marca, el) {
       marcaSelecionada = marca;
@@ -339,12 +361,12 @@
       const codigo = document.getElementById("keyInput").value.trim().toUpperCase();
       const msg = document.getElementById("keyMsg");
       const badge = document.getElementById("statusBadge");
-      const valInfo = document.getElementById("validityInfo");
-      const chip = document.getElementById("keyChip");
+      const badgeContainer = document.getElementById("keyBadge");
+      const maskEl = document.getElementById("keyMasked");
       const btn = document.getElementById("btnValidar");
 
       msg.classList.remove("ok");
-      chip.style.display = "none";
+      badgeContainer.style.display = "none";
 
       if (!codigo) {
         msg.textContent = "Digite uma Key válida.";
@@ -381,19 +403,17 @@
       }
 
       keyLiberada = true;
-      expiraTimestamp = data.expira_em ? new Date(data.expira_em).getTime() : null;
+      expiraMs = data.expira_em ? new Date(data.expira_em).getTime() : null;
       badge.className = "status ok";
       badge.textContent = "● ATIVADO";
       msg.className = "msg ok";
-      msg.textContent = "✔ Key Legacy ativada!";
-      valInfo.textContent = data.expira_em
-        ? "Até " + new Date(data.expira_em).toLocaleString("pt-BR")
-        : "Acesso vitalício";
+      msg.textContent = "✔ Key Legacy validade confirmada!";
 
       const masked = codigo.length > 6 ? `${codigo.slice(0, 4)}••••${codigo.slice(-3)}` : codigo;
-      document.getElementById("keyMasked").textContent = masked;
-      chip.style.display = "flex";
-      atualizarContador();
+      maskEl.textContent = masked;
+      badgeContainer.style.display = "flex";
+
+      iniciarContador();
       navigator.vibrate?.(25);
     }
 
@@ -426,7 +446,7 @@
       out.style.display = "block";
       out.style.animation = "none";
       void out.offsetWidth;
-      out.style.animation = "riseIn .3s ease both";
+      out.style.animation = "riseIn .32s ease both";
 
       out.innerHTML = `
         <strong style="color:var(--red-bright);">${p.nome} — Legacy Sensi</strong>
